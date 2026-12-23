@@ -35,14 +35,13 @@ dialog button{display:block;margin:6px 8px 6px auto;padding:5px 16px}
 @media(max-width:740px){.scene{display:block}.scene figure{max-width:440px;margin:16px auto}}
 </style>
 <header><a href="./#projects">← 车佳萌的项目</a>　/　移动操作　·　真机分段实拍</header>
-<h1>从桌面到周转箱：轮式人形机器人跨工位搬运</h1>
+<h1>轮式人形机器人自研路径规划跨工位搬运</h1>
 <video controls playsinline muted src="task.mp4"></video>
 <nav aria-label="阶段跳转"></nav><p></p>
 <main>
-<section><h2>任务流程 · 什么时候让底盘启动？</h2>
-<p>手指合拢时，水瓶可能还留在桌面。我用 ROS 2 状态机协调七自由度机械臂、灵巧手和移动底盘。抓取确认后才允许底盘移动，到达 B 工位并停稳后再下放水瓶。上方视频由五段真机录像按任务顺序拼接。</p></section>
 <section id="simulation"><h2>MuJoCo 场景搭建与示范采集</h2>
-<div class="scene"><div><p>我把跨工位搬运拆成两个仿真场景。抓取场景从桌面上的水瓶开始，放置场景从手中已握瓶开始。这样可以单独调整闭手时机和进箱方向。</p>
+<div class="scene"><div><p>真机头部相机的画面中同时包含左右机械臂。考虑到本项目的水瓶抓取与放置任务均由右臂完成，因此在 MuJoCo 仿真中保留与真机相近的观察视角，简化左臂建模，仅针对右臂和灵巧手进行示教数据采集。
+将抓取与放置拆分为两个独立场景，通过随机改变水瓶位置、相机视角，并对 IK 求解得到的接近轨迹加入中间点扰动，提高示范数据在目标位置、观察视角及运动轨迹上的多样性。。</p>
 <p>采集抓取示范时，我改变水瓶位置和相机视角，并对逆运动学求出的接近轨迹加入中间点扰动，让机械臂从不同方向接近同一目标。</p></div>
 <figure><a href="grasp.gif" aria-label="放大仿真抓取动图"><img src="grasp.gif" alt="MuJoCo 仿真中，右臂带动灵巧手接近桌面上的水瓶" style="aspect-ratio:16/9"></a><figcaption><span>放大 ↗</span>仿真抓取示范 · 循环播放</figcaption></figure></div></section>
 <section id="slam"><h2>SLAM 建图与工位定位</h2><p>在 SLAM 地图中，我用 A、B 两个工位描述搬运路线。导航目标包含停车位置和车头朝向，机械臂则根据箱口相对机器人的位置完成放置。</p><figure><a href="slam.png" aria-label="放大 SLAM 地图"><img src="slam.png" alt="SLAM 建图定位界面，顶部显示 X、Y 和 Yaw，右侧地图标有障碍物和底盘朝向" loading="lazy"></a><figcaption><span>放大 ↗</span>实地建图与定位 · 绿色箭头指示底盘朝向，顶部显示当前位姿。</figcaption></figure><p>以箱口距离底盘旋转中心 60 cm 为例，停车朝向偏差 5° 就可能带来约 5.2 cm 的横向偏差。这个几何估算说明了为什么停车时还要检查朝向。</p></section>

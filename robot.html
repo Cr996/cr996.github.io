@@ -8,6 +8,19 @@ nav{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:12px 0}
 button{background:#e6edf1;color:#123453;font:inherit;font-size:clamp(12px,2vw,16px);padding:10px 0;border:none;border-radius:6px;cursor:pointer}
 button.active{background:#153e63;color:white}small{display:block;font-family:monospace}p{color:#465971}
 a{color:#174e78;text-decoration:none}section{border-top:1px solid #ccd5db;padding:14px 0}h2{font-size:22px;margin:10px 0}section p{max-width:800px}main{margin:36px auto}nav+p{min-height:3.4em}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px 4px;border-bottom:1px solid #dae1e6}
+
+section{padding:28px 0}h3{font-size:17px;margin:26px 0 8px}
+table{font-variant-numeric:tabular-nums;background:white}
+th,td{padding:13px 14px}thead{background:#183c59;color:white}
+tbody th{color:#183c59}tfoot{background:#dfedf0;font-weight:600}
+.stats td,.stats th{text-align:right}.stats :first-child{text-align:left}
+.note{font-size:14px;color:#526778}
+.pipeline{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.pipeline div{border-top:3px solid #317789;padding:12px 0;color:#465971}
+.pipeline b{display:block;color:#153e63;margin-bottom:6px}
+details{background:#edf3f5;padding:14px 18px;border-radius:8px}
+summary{cursor:pointer;color:#153e63;font-weight:650}
+@media(max-width:620px){.pipeline{grid-template-columns:1fr;gap:2px}td,th{font-size:14px;padding:10px 6px}details{padding:12px 8px}section{padding:18px 0}}
 </style>
 <header><a href="./#projects">← 车佳萌的项目</a>　/　移动操作　·　真机分段实拍</header>
 <h1>从桌面到周转箱：轮式人形机器人跨工位搬运</h1>
@@ -18,9 +31,33 @@ a{color:#174e78;text-decoration:none}section{border-top:1px solid #ccd5db;paddin
 <p>手指合拢时，水瓶可能还留在桌面。我用 ROS 2 状态机协调七自由度机械臂、灵巧手和移动底盘。抓取确认后才允许底盘移动，到达 B 工位并停稳后再下放水瓶。上方视频由五段真机录像按任务顺序拼接。</p></section>
 <section><h2>MuJoCo 场景搭建</h2><p>我分别搭建桌面抓取和持瓶入箱场景。抓取时改变水瓶位置和头部相机视角，并扰动逆运动学生成的接近轨迹中间点，让同一目标对应多条接近路径。放置时从已握瓶的状态开始，改变进箱方向，检查瓶底、指尖与箱沿的相对位置。</p></section>
 <section><h2>SLAM 建图与工位定位</h2><p>在 SLAM 地图中，我用 A、B 两个工位描述搬运路线。导航目标包含停车位置和车头朝向，机械臂则根据箱口相对机器人的位置完成放置。</p><p>以箱口距离底盘旋转中心 60 cm 为例，停车朝向偏差 5° 就可能带来约 5.2 cm 的横向偏差。这个几何估算说明了为什么停车时还要检查朝向。</p></section>
-<section><h2>仿真数据与真机示教</h2><p>我在 MuJoCo 中生成多视角示范，在真机上通过 ROS 2 示教界面微调手腕和手指，记录关键点并插值回放。每条示范对应一次抓取或放置。</p>
-<table><tr><th>示范来源</th><th>抓取</th><th>放置</th><th>合计</th></tr><tr><td>MuJoCo</td><td>800</td><td>800</td><td>1,600</td></tr><tr><td>真机</td><td>50</td><td>50</td><td>100</td></tr><tr><th>总计</th><th>850</th><th>850</th><th>1,700</th></tr></table></section>
-<section><h2>VLA 微调与仿真抓取评测</h2><p>抓取数据按 20 Hz 对齐头部 RGB、20 维关节状态和 13 维动作目标，并写入 LeRobot 数据集。模型控制右臂 7 个关节和灵巧手 6 个自由度，每执行 10 步就利用最新观测重新预测。</p><p>我在 5 个视角、9 个桌面区域、每种组合 2 个场景的共 90 个仿真场景中对比 π₀.₅ 与 GR00T N1.7。结合抬升高度、持续支撑时间和手桌接触力，可以区分抓稳、短暂抬起后滑落和碰桌。</p></section>
+<section><h2>仿真与真机数据采集</h2>
+<p>我把抓取和放置拆成两项独立任务。抓取从张手接近开始，到水瓶离桌并持稳结束。放置从手中已握瓶开始，到松手撤臂结束。</p>
+<table class="stats"><thead><tr><th>示范来源</th><th>抓取</th><th>放置</th><th>合计</th></tr></thead>
+<tbody><tr><th>MuJoCo 仿真</th><td>800</td><td>800</td><td>1,600</td></tr>
+<tr><th>ROS 2 真机</th><td>50</td><td>50</td><td>100</td></tr></tbody>
+<tfoot><tr><th>示范总数</th><td>850</td><td>850</td><td>1,700</td></tr></tfoot></table>
+<p class="note">单位为条。每条记录一次抓取或放置，持瓶导航由 BDP 规划。</p>
+<table><thead><tr><th>采集环节</th><th>仿真</th><th>真机</th></tr></thead><tbody>
+<tr><th>动作生成</th><td>逆运动学求解，扰动接近轨迹中间点</td><td>键盘微调腕部与手指，记录关键点并插值回放</td></tr>
+<tr><th>抓取</th><td>改变桌面瓶位和观察视角</td><td>检查拇指包握、闭手与抬腕时机</td></tr>
+<tr><th>放置</th><td>改变观察视角和进箱方向</td><td>调整下放深度、释放位置和撤手路径</td></tr></tbody></table></section>
+<section><h2>VLA 微调与闭环评测</h2>
+<p>抓取时，头部和躯干的姿态会改变相机视角。我把这些关节读数保留在观测里，让策略结合画面判断水瓶位置，动作输出集中在右臂与灵巧手。</p>
+<div class="pipeline"><div><b>输入 · 20 Hz 对齐</b>头部 RGB、20 维关节状态和动作目标按时间对齐，连同任务指令写入 LeRobot。</div>
+<div><b>微调 · 13 维动作</b>分别微调 π₀.₅ 和 GR00T N1.7，预测右臂 7 个关节与右手 6 个自由度的目标位置。</div>
+<div><b>闭环 · 每次执行 10 步</b>执行动作片段后，重新读取图像和关节状态，再预测下一段动作。</div></div>
+<h3>瓶子抬起来了，就算抓稳了吗？</h3>
+<p>我给两种策略使用同一组 90 个保留仿真场景，覆盖 5 个视角和 9 个桌面区域，每种组合各 2 个场景。每次测试同时记录瓶子抬升高度、持续支撑时间和手桌接触力。</p>
+<details><summary>查看早期实验数据与失败分析</summary>
+<p class="note">本轮使用早期的 900 条桌面抓取示范。下表记录每个模型在 90 个仿真场景中的表现，与上方分阶段数据集分开统计。</p>
+<table class="stats"><thead><tr><th>评测事件</th><th>π₀.₅</th><th>GR00T N1.7</th></tr></thead><tbody>
+<tr><th>抬升至少 2 cm</th><td>9 / 90</td><td>15 / 90</td></tr>
+<tr><th>手桌接触力超阈值</th><td>0 / 90</td><td>90 / 90</td></tr>
+<tr><th>抬升、持稳及接触限制均通过</th><td>1 / 90</td><td>0 / 90</td></tr></tbody></table>
+<p>GR00T 有 15 次抬升达标，但每个场景都出现了超阈值接触。π₀.₅ 有 9 次抬升达标，其中 1 次满足全部条件。两种现象指向不同的排查方向。</p>
+<p><b>手部碰桌</b>　逐帧核对腕部高度、动作单位、关节顺序和目标值。</p>
+<p><b>抬升后滑落</b>　回看拇指初始开度、闭手时刻与抬腕轨迹，检查手指是否先完成包握。</p></details></section>
 <section><h2>自研 BDP 路径规划与持瓶导航</h2><p>我将研究中的 Brenier Diffusion Policy 用于底盘路径规划。BDP 利用最优传输将场景几何约束与扩散策略学习解耦，让不同布局可以复用预训练策略。</p><p>在搬运任务中，规划器根据地图、实时位姿和目标停车位姿生成从 A 到 B 的路径。移动期间机械臂保持持瓶姿态。底盘停稳后，手腕移至箱口上方，依次下放、松手、撤臂。</p></section>
 <a href="./#projects">← 返回精选项目</a></main>
 <script>

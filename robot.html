@@ -74,7 +74,14 @@ dialog button{display:block;margin:6px 8px 6px auto;padding:5px 16px}
 <p>GR00T 有 15 次抬升达标，但每个场景都出现了超阈值接触。π₀.₅ 有 9 次抬升达标，其中 1 次满足全部条件。两种现象指向不同的排查方向。</p>
 <p><b>手部碰桌</b>　逐帧核对腕部高度、动作单位、关节顺序和目标值。</p>
 <p><b>抬升后滑落</b>　回看拇指初始开度、闭手时刻与抬腕轨迹，检查手指是否先完成包握。</p></details></section>
-<section><h2>自研 BDP 路径规划与持瓶导航</h2><p>我将研究中的 Brenier Diffusion Policy 用于底盘路径规划。BDP 利用最优传输将场景几何约束与扩散策略学习解耦，让不同布局可以复用预训练策略。</p><p>在搬运任务中，规划器根据地图、实时位姿和目标停车位姿生成从 A 到 B 的路径。移动期间机械臂保持持瓶姿态。底盘停稳后，手腕移至箱口上方，依次下放、松手、撤臂。</p></section>
+<section id="bdp"><h2>自研 BDP 路径规划与持瓶导航</h2>
+<p>为了完成 A、B 工位之间的移动搬运，我将自研的 Brenier Diffusion Policy（BDP）接入轮式人形机器人的底盘导航系统。BDP 基于最优传输，将场景的几何约束处理与扩散策略学习解耦，使预训练的轨迹生成策略能够复用于不同的环境布局。</p>
+<figure><a href="bdp-overview.png" aria-label="放大 BDP 系统流程示意图"><img src="bdp-overview.png" alt="BDP 路径规划流程：SLAM 地图转换为场景几何输入，与可复用的预训练策略共同生成从 A 到 B 的导航轨迹，再由底盘 SDK 路径跟踪，到位停稳后触发放置。" loading="lazy" width="3600" height="1580" style="height:auto"></a><figcaption><span>放大 ↗</span>BDP 在移动操作系统中的应用流程示意。图中地图和路径为示意绘制。</figcaption></figure>
+<h3>地图适配与路径生成</h3>
+<p>通过底盘 SDK 获取 RoboStudio 建图结果和机器人当前位姿，将地图转换为 BDP 所需的输入格式，并对齐规划坐标系。在规划地图中给定 A 工位的起始位置与 B 工位的目标位置，由 BDP 根据当前场景生成导航轨迹，再转换回实际地图坐标系。</p>
+<h3>底盘执行与操作策略衔接</h3>
+<p>规划路径通过 SDK 交给底盘跟踪。移动过程中右臂维持持瓶姿态，状态机在底盘到达目标位置、调整至指定朝向并停稳后，切换至放置任务，依次完成对准箱口、下放、松手与撤臂。</p>
+<p class="note">此处展示 BDP 的系统接入过程。论文在审期间，算法内部细节暂不公开。</p></section>
 <a href="./#projects">← 返回精选项目</a></main>
 <dialog aria-label="图片预览"><button type="button" autofocus>关闭 ×</button><img alt=""></dialog>
 <script>

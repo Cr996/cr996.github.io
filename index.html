@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>车佳萌 · 机器人项目集</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:auto;width:min(90%,1150px);background:#f8f8f4;color:#1c2224;font:16px/1.8 Arial,"Microsoft YaHei",sans-serif}nav,header,footer,.row,summary{display:flex;align-items:center;justify-content:space-between}nav{height:84px;border-bottom:1px solid #ccd0ca}a{color:inherit;text-decoration:none}nav b{font:900 23px Arial;letter-spacing:-1px}i{color:#ed5527}nav a{margin-left:28px;font-size:14px}nav a:hover,summary:hover{color:#d74416}header{min-height:530px}article{width:48%}small,.tag,figcaption{font:13px/1.6 Consolas,monospace;letter-spacing:.04em;color:#606868}small:before{content:"";background:#ed5527;width:9px;height:9px;display:inline-block;border-radius:50%;margin-right:10px}h1{font-size:clamp(54px,6vw,85px);letter-spacing:-.05em;line-height:1.2;margin:20px 0 10px}h1 span{display:block;font:normal clamp(25px,3vw,42px) Georgia;letter-spacing:-.03em}p{color:#515b5e;max-width:670px}article p{margin:24px 0 30px;max-width:445px}.cta{display:inline-block;background:#1c2224;color:white;padding:11px 22px;border-radius:6px;margin-right:22px}.cta:hover{background:#c83d11}figure{width:51%;margin:0;text-align:center}canvas{width:100%;display:block;cursor:grab;touch-action:pan-y}figcaption{font-size:12px}section{padding:40px 0}h2{font-size:30px;margin:0 0 24px}h2 span{font:italic 22px Georgia;color:#7b8280;margin-left:12px}details,footer{border-top:1px solid #c9cec9}summary{list-style:none;cursor:pointer;gap:16px;padding:25px 0}summary::-webkit-details-marker{display:none}summary:after{content:"+";font:28px Arial;color:#e64a19}details[open] summary:after{content:"−"}strong{font-size:21px;flex:1}.tag{text-align:right}details p{margin:0 0 20px}footer{padding:32px 0 60px}footer a:first-child{font-weight:bold}a:focus-visible,summary:focus-visible{outline:2px solid coral}
+@media(max-width:760px){nav{height:65px}nav a{margin-left:14px}header{display:block;padding-top:46px}article,figure{width:100%}figure{margin-top:16px}summary{display:grid;grid-template-columns:1fr auto;gap:4px}summary:after{grid-column:2;grid-row:1/3}.tag{text-align:left;font-size:12px}strong{font-size:18px}section{padding:26px 0}p{font-size:15px}}
+</style>
+<nav id="top"><b>JMC<i>.</i></b><div><a href="#projects">项目</a><a href="#research">研究</a><a href="#about">关于我</a></div></nav>
+<header><article><small>正在寻找具身智能实习机会</small>
+<h1>车佳萌<i>.</i><span>Jiameng Che</span></h1>
+<p>大连理工大学软件工程硕士在读。我研究机器人如何从示范中学习动作，关注视觉语言动作模型（VLA）、真机部署与安全轨迹规划。</p>
+<a class="cta" href="#projects">查看项目　↓</a><a href="#contact">联系我 ↗</a></article>
+<figure><canvas width="1100" height="840" aria-label="机械臂夹取橙色方块的点云示意图"></canvas><figcaption>机械臂抓取示意 · 左右拖动旋转</figcaption></figure></header>
+<section id="projects"><h2>精选项目<span>Projects</span></h2>
+<details><summary><strong>轮式人形机器人的跨工位搬运</strong><span class="tag">ROS 2 · MuJoCo · π₀.₅ · GR00T N1.7</span></summary><p>机器人在 A 点抓起水瓶，持瓶移动到 B 点，再将水瓶放入周转箱。我用状态机协调灵巧手、七自由度机械臂和底盘，抓稳后启动导航，底盘到位并停稳后才执行放置。BDP 规划底盘路径，停车目标同时指定位置和朝向。</p><p>抓取和放置各采集 800 条仿真示范与 50 条真机示范，共 1,700 条。我在 90 个仿真抓取场景中对比两种策略，同时记录抬升高度、持稳时间与手桌接触力，区分碰桌、短暂抬起和稳定抓取。</p></details><details><summary><strong>SO-101 真机抓放与失败恢复</strong><span class="tag">SmolVLA · LeRobot · RTC</span></summary><p>单腕相机在抓取前和放置后可能拍到很相似的画面。我把任务划分为接近、抓取、搬运、放置与回撤五个阶段，让策略结合阶段信息判断下一步动作。</p><p>采集 200 条真机示范，完成 20,000 步微调。通过异步推理以 50 Hz 下发关节目标。抓取偏移时，操作者可以接管、记录纠正动作，再把控制权交还给策略。</p></details><details><summary><strong>Franka FR3 真机抓放</strong><span class="tag">GELLO · ACT</span></summary><p>在深圳河套学院 AI Lab 实习期间，我搭建遥操作采集系统，用双路 RGB 和关节状态训练 ACT。在随机起始位姿下测试抓放，使用跨动作块加权融合与独立夹爪控制改善动作衔接。</p></details><details><summary><strong>零售货架上的商品抓取</strong><span class="tag">ManiSkill · OpenPI · π₀ LoRA</span></summary><p>针对圆柱商品容易滑落的问题，我调整了抓取候选生成和重试策略，生成 100 条成功专家轨迹。将三路相机、状态、动作与语言指令对齐后，用约 4.8 万帧数据微调 π₀，并将每次连续执行的动作从 50 步缩短至 10 步，让模型更早根据新画面修正动作。</p></details></section><section id="research"><h2>科研工作<span>Research</span></h2><details><summary><strong>Brenier Diffusion Policy</strong><span class="tag">CVPR · 共同一作 · 在投</span></summary><p>当障碍物布局改变时，能否复用已有策略？我们利用最优传输将场景几何编码与扩散策略学习解耦，在新场景中替换几何编码，研究安全轨迹的零样本迁移。</p></details><details><summary><strong>Geometric Boundary-Preserving Embeddings</strong><span class="tag">IEEE TVCG · 二作 · 在审</span></summary><p>我参与设计 GBPM 指标，量化低维嵌入对几何边界的保留程度，并参与开发基于 Wasserstein 距离约束边界的自编码器 BPAE。</p></details>
+</section><section id="about"><h2>关于我<span>About</span></h2><p>我在大连理工大学攻读软件工程硕士，预计 2028 年毕业。曾在深圳河套学院 AI Lab 参与多机器人协作和模仿学习项目，负责机械臂之间的实物交接、设备调度与真机策略测试。</p><p>目前希望参与 VLA 训练、评测和真机部署相关工作，每周可实习 5 天，持续 6 个月。</p></section>
+<footer id="contact"><a href="mailto:13137331680@163.com">13137331680@163.com ↗</a><a href="#top">回到顶部 ↑</a></footer>
+<script>
+const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d')
+let angle=-.45
+function draw(){
+ const c=Math.cos(angle),s=Math.sin(angle)
+ function point(x,y,z){return [550+2*(x*c-y*s),620+(.68*(x*s+y*c))-1.9*z]}
+ ctx.clearRect(0,0,1100,840)
+ ctx.strokeStyle='#dde0da'
+ for(let i=-200;i<=200;i+=25){
+  ctx.beginPath()
+  ctx.moveTo(...point(i,-200,0));ctx.lineTo(...point(i,200,0))
+  ctx.moveTo(...point(-200,i,0));ctx.lineTo(...point(200,i,0));ctx.stroke()
+ }
+ const dots=[]
+ function tube(x,z,X,Z,r,depth=0,orange=false){
+  const length=Math.hypot(X-x,Z-z),dx=(X-x)/length,dz=(Z-z)/length
+  for(let j=0;j<length+2*r;j+=2.1){
+   const t=Math.min(length,Math.max(0,j-r)),offset=j-r-t
+   const radius=Math.sqrt(Math.max(0,r*r-offset*offset))
+   for(let a=0;a<6.28;a+=2.3/Math.max(radius,1)){
+    const u=radius*Math.cos(a),v=radius*Math.sin(a)
+    const px=x+dx*(t+offset)-dz*u,py=depth+v,pz=z+dz*(t+offset)+dx*u
+    if(pz<0)continue
+    dots.push([px*s+py*c+.35*pz,...point(px,py,pz),orange?'#f4511b':'#14232b',1.6+1.7*(1-Math.cos(a)*dx)])
+   }
+  }
+ }
+ tube(-115,0,-115,14,53)
+ tube(-115,28,-115,72,34)
+ tube(-115,72,-51,215,27)
+ tube(-51,215,87,251,25)
+ tube(87,251,144,194,20)
+ tube(144,194,144,145,19)
+ for(const [x,z,r] of [[-115,72,37],[-51,215,35],[87,251,30],[144,194,24]]){
+  tube(x,z,x,z+1,r)
+  tube(x,z,x,z+1,r*.55,r*.8,true)
+ }
+ tube(112,133,176,133,10)
+ for(const x of [112,176])tube(x,131,x,85,5)
+ for(let x=-25;x<=25;x+=2)for(let y=-25;y<=25;y+=2)for(let z=-25;z<=25;z+=2){
+  if(Math.max(Math.abs(x),Math.abs(y),Math.abs(z))===25)dots.push([(144+x)*s+y*c+.35*(85+z),...point(144+x,y,85+z),z===25?'#ff9659':y===25?'#ff5316':'#bf360b',2.8])
+ }
+ dots.sort((a,b)=>a[0]-b[0])
+ for(const [,x,y,color,size] of dots){ctx.fillStyle=color;ctx.fillRect(x,y,size,size)}
+}
+draw()
+canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId)
+canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){angle+=e.movementX*.012;draw()}}
+</script></html>

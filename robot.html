@@ -1,0 +1,49 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>跨工位搬运 · 车佳萌</title>
+<style>
+body{background:#f7f8f6;color:#15293f;width:min(94%,970px);margin:4vh auto;font:16px/1.65 system-ui}
+header{border-bottom:1px solid #cad3dc;padding-bottom:12px;color:#556678}
+h1{font-size:clamp(23px,4vw,36px);margin:18px 0}
+video{width:100%;max-height:60vh;display:block;background:#101820;border-radius:10px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:12px 0}
+button{background:#e6edf1;color:#123453;font:inherit;font-size:clamp(12px,2vw,16px);padding:10px 0;border:none;border-radius:6px;cursor:pointer}
+button.active{background:#153e63;color:white}small{display:block;font-family:monospace}p{color:#465971}
+a{color:#174e78;text-decoration:none}section{border-top:1px solid #ccd5db;padding:14px 0}h2{font-size:22px;margin:10px 0}section p{max-width:800px}main{margin:36px auto}nav+p{min-height:3.4em}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px 4px;border-bottom:1px solid #dae1e6}
+</style>
+<header><a href="./#projects">← 车佳萌的项目</a>　/　移动操作　·　真机分段实拍</header>
+<h1>从桌面到周转箱：轮式人形机器人跨工位搬运</h1>
+<video controls playsinline muted src="task.mp4"></video>
+<nav aria-label="阶段跳转"></nav><p></p>
+<main>
+<section><h2>任务流程 · 什么时候让底盘启动？</h2>
+<p>手指合拢时，水瓶可能还留在桌面。我用 ROS 2 状态机协调七自由度机械臂、灵巧手和移动底盘。抓取确认后才允许底盘移动，到达 B 工位并停稳后再下放水瓶。上方视频由五段真机录像按任务顺序拼接。</p></section>
+<section><h2>MuJoCo 场景搭建</h2><p>我分别搭建桌面抓取和持瓶入箱场景。抓取时改变水瓶位置和头部相机视角，并扰动逆运动学生成的接近轨迹中间点，让同一目标对应多条接近路径。放置时从已握瓶的状态开始，改变进箱方向，检查瓶底、指尖与箱沿的相对位置。</p></section>
+<section><h2>SLAM 建图与工位定位</h2><p>在 SLAM 地图中，我用 A、B 两个工位描述搬运路线。导航目标包含停车位置和车头朝向，机械臂则根据箱口相对机器人的位置完成放置。</p><p>以箱口距离底盘旋转中心 60 cm 为例，停车朝向偏差 5° 就可能带来约 5.2 cm 的横向偏差。这个几何估算说明了为什么停车时还要检查朝向。</p></section>
+<section><h2>仿真数据与真机示教</h2><p>我在 MuJoCo 中生成多视角示范，在真机上通过 ROS 2 示教界面微调手腕和手指，记录关键点并插值回放。每条示范对应一次抓取或放置。</p>
+<table><tr><th>示范来源</th><th>抓取</th><th>放置</th><th>合计</th></tr><tr><td>MuJoCo</td><td>800</td><td>800</td><td>1,600</td></tr><tr><td>真机</td><td>50</td><td>50</td><td>100</td></tr><tr><th>总计</th><th>850</th><th>850</th><th>1,700</th></tr></table></section>
+<section><h2>VLA 微调与仿真抓取评测</h2><p>抓取数据按 20 Hz 对齐头部 RGB、20 维关节状态和 13 维动作目标，并写入 LeRobot 数据集。模型控制右臂 7 个关节和灵巧手 6 个自由度，每执行 10 步就利用最新观测重新预测。</p><p>我在 5 个视角、9 个桌面区域、每种组合 2 个场景的共 90 个仿真场景中对比 π₀.₅ 与 GR00T N1.7。结合抬升高度、持续支撑时间和手桌接触力，可以区分抓稳、短暂抬起后滑落和碰桌。</p></section>
+<section><h2>自研 BDP 路径规划与持瓶导航</h2><p>我将研究中的 Brenier Diffusion Policy 用于底盘路径规划。BDP 利用最优传输将场景几何约束与扩散策略学习解耦，让不同布局可以复用预训练策略。</p><p>在搬运任务中，规划器根据地图、实时位姿和目标停车位姿生成从 A 到 B 的路径。移动期间机械臂保持持瓶姿态。底盘停稳后，手腕移至箱口上方，依次下放、松手、撤臂。</p></section>
+<a href="./#projects">← 返回精选项目</a></main>
+<script>
+const video=document.querySelector('video')
+const stages=[
+ [0,'靠近水瓶','机器人接近 A 工位，瓶身进入右手的抓取范围。'],
+ [8.93,'抓取抬升','观察右手包握瓶身的时机，以及抬腕时瓶底是否离开桌面。'],
+ [18.7,'持瓶导航','沿障碍物之间的通道前往 B 工位。导航画面主要展示底盘行进路线。'],
+ [81.07,'靠近箱口','观察机器人到达 B 工位时，瓶底与箱沿的相对位置。'],
+ [89.47,'放置撤臂','右手将水瓶送入箱口，松开手指后撤回。']
+]
+const buttons=stages.map(([start,title])=>{
+ const button=document.createElement('button')
+ button.innerHTML=title+'<small>'+new Date(Math.round(start)*1000).toISOString().slice(14,19)+'</small>'
+ button.onclick=()=>{video.currentTime=start;video.play()}
+ document.querySelector('nav').append(button)
+ return button
+})
+function update(){
+ const current=stages.findLastIndex(([start])=>video.currentTime>=start)
+ buttons.forEach((button,i)=>button.classList.toggle('active',i===current))
+ document.querySelector('p').textContent=stages[current][2]
+}
+video.ontimeupdate=update
+update()
+</script></html>

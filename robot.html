@@ -77,6 +77,7 @@ dialog button{display:block;margin:6px 8px 6px auto;padding:5px 16px}
 <section id="bdp"><h2>自研 BDP 路径规划与持瓶导航</h2>
 <h3>方法思路</h3>
 <p>BDP（Brenier Diffusion Policy）的核心思路是利用最优传输，将环境几何约束与扩散策略学习解耦。通过统一的几何表示，在不同场景中复用已训练的轨迹生成策略，降低新场景的部署成本。</p>
+<figure><a href="bdp-ot-concept.png" aria-label="放大 OT 几何表示与跨场景路径生成示意图"><img src="bdp-ot-concept.png" alt="不同物理场景经过 OT 转换，映射到统一的几何表示空间，复用共享扩散策略生成轨迹，再映射回各自场景。" loading="lazy" width="3600" height="1860" style="height:auto"></a><figcaption><span>放大 ↗</span>OT 几何表示与共享策略复用概念图（独立绘制的示意场景与路径）</figcaption></figure>
 <h3>轮式人形机器人部署</h3>
 <figure><a href="bdp-overview.png" aria-label="放大 BDP 系统流程示意图"><img src="bdp-overview.png" alt="BDP 路径规划流程：SLAM 地图转换为场景几何输入，与可复用的预训练策略共同生成从 A 到 B 的导航轨迹，再由底盘 SDK 路径跟踪，到位停稳后触发放置。" loading="lazy" width="3600" height="1580" style="height:auto"></a><figcaption><span>放大 ↗</span>BDP 在移动操作系统中的应用流程示意。图中地图和路径为示意绘制。</figcaption></figure>
 <p>将 SLAMTEC RoboStudio 建图结果转换为 BDP 可用的地图格式，根据机器人实时位置与目标工位生成导航路径，再由底盘 SDK 完成路径跟踪。机器人到达目标工位并停稳后，切换至放置任务。</p></section>

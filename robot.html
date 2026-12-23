@@ -44,7 +44,9 @@ dialog button{display:block;margin:6px 8px 6px auto;padding:5px 16px}
 将抓取与放置拆分为两个独立场景，通过随机改变水瓶位置、相机视角，并对 IK 求解得到的接近轨迹加入中间点扰动，提高示范数据在目标位置、观察视角及运动轨迹上的多样性。。</p>
 <p>采集抓取示范时，我改变水瓶位置和相机视角，并对逆运动学求出的接近轨迹加入中间点扰动，让机械臂从不同方向接近同一目标。</p></div>
 <figure><a href="grasp.gif" aria-label="放大仿真抓取动图"><img src="grasp.gif" alt="MuJoCo 仿真中，右臂带动灵巧手接近桌面上的水瓶" style="aspect-ratio:16/9"></a><figcaption><span>放大 ↗</span>仿真抓取示范 · 循环播放</figcaption></figure></div></section>
-<section id="slam"><h2>SLAM 建图与工位定位</h2><p>在 SLAM 地图中，我用 A、B 两个工位描述搬运路线。导航目标包含停车位置和车头朝向，机械臂则根据箱口相对机器人的位置完成放置。</p><figure><a href="slam.png" aria-label="放大 SLAM 地图"><img src="slam.png" alt="SLAM 建图定位界面，顶部显示 X、Y 和 Yaw，右侧地图标有障碍物和底盘朝向" loading="lazy"></a><figcaption><span>放大 ↗</span>实地建图与定位 · 绿色箭头指示底盘朝向，顶部显示当前位姿。</figcaption></figure><p>以箱口距离底盘旋转中心 60 cm 为例，停车朝向偏差 5° 就可能带来约 5.2 cm 的横向偏差。这个几何估算说明了为什么停车时还要检查朝向。</p></section>
+<section id="slam"><h2>SLAM 建图与 BDP 地图转换</h2><p>基于天轶 2.0 移动底盘自带的 SDK，使用 SLAMTEC RoboStudio 完成真实环境的 SLAM 建图与实时定位，获取环境边界、障碍物分布及机器人位姿信息。
+
+针对 RoboStudio 地图与自研 BDP 路径规划算法之间的格式差异，将原始地图转换为 BDP 所需的地图表示，完成坐标系对齐与可行域提取。在转换后的地图中设置起始工位和目标工位，利用 BDP 生成导航路径，并通过底盘 SDK 执行路径跟踪。</p><figure><a href="slam.png" ><img src="slam.png" alt="SLAM 建图定位界面，顶部显示 X、Y 和 Yaw，右侧地图标有障碍物和底盘朝向" loading="lazy"></a><figcaption>实地建图与定位 · 绿色箭头指示底盘朝向，顶部显示当前位姿。</figcaption></figure></section>
 <section><h2>仿真与真机数据采集</h2>
 <p>我把抓取和放置拆成两项独立任务。抓取从张手接近开始，到水瓶离桌并持稳结束。放置从手中已握瓶开始，到松手撤臂结束。</p>
 <table class="stats"><thead><tr><th>示范来源</th><th>抓取</th><th>放置</th><th>合计</th></tr></thead>

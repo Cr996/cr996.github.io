@@ -33,6 +33,17 @@ dialog::backdrop{background:#081420d9}
 dialog img{display:block;max-width:94vw;max-height:82vh;object-fit:contain}
 dialog button{display:block;margin:6px 8px 6px auto;padding:5px 16px}
 @media(max-width:740px){.scene{display:block}.scene figure{max-width:440px;margin:16px auto}}
+
+#vla .vla-caption{font-size:14px;color:#526778;text-align:left;padding:8px 0;font-weight:600}
+#vla .vla-rate{display:block;color:#526778;font-size:12px}
+#vla .vla-detail{margin:12px 0 22px}
+#vla .grasp-compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+#vla .grasp-card{background:white;border:1px solid #d8e1e3;border-left:4px solid #b37759;padding:14px 18px;border-radius:8px}
+#vla .grasp-revised{border-left-color:#2b7b7f}
+#vla .grasp-card h4{margin:0 0 10px;font-size:16px}
+#vla .grasp-card ol{padding-left:20px;margin:0;color:#465971}
+#vla .grasp-card li+li{margin-top:4px}
+@media(max-width:580px){#vla .grasp-compare{grid-template-columns:1fr}#vla .stats th,#vla .stats td{font-size:13px}}
 </style>
 <header><a href="./#projects">← 车佳萌的项目</a>　/　移动操作　·　真机分段实拍</header>
 <h1>轮式人形机器人自研路径规划跨工位搬运</h1>
@@ -58,22 +69,47 @@ dialog button{display:block;margin:6px 8px 6px auto;padding:5px 16px}
 <tr><th>动作生成</th><td>逆运动学求解，扰动接近轨迹中间点</td><td>键盘微调腕部与手指，记录关键点并插值回放</td></tr>
 <tr><th>抓取</th><td>改变桌面瓶位和观察视角</td><td>检查拇指包握、闭手与抬腕时机</td></tr>
 <tr><th>放置</th><td>改变观察视角和进箱方向</td><td>调整下放深度、释放位置和撤手路径</td></tr></tbody></table></section>
-<section><h2>VLA 微调与闭环评测</h2>
+<section id="vla"><h2>VLA 微调与闭环评测</h2>
 <p>抓取时，头部和躯干的姿态会改变相机视角。我把这些关节读数保留在观测里，让策略结合画面判断水瓶位置，动作输出集中在右臂与灵巧手。</p>
 <div class="pipeline"><div><b>输入 · 20 Hz 对齐</b>头部 RGB、20 维关节状态和动作目标按时间对齐，连同任务指令写入 LeRobot。</div>
 <div><b>微调 · 13 维动作</b>分别微调 π₀.₅ 和 GR00T N1.7，预测右臂 7 个关节与右手 6 个自由度的目标位置。</div>
 <div><b>闭环 · 每次执行 10 步</b>执行动作片段后，重新读取图像和关节状态，再预测下一段动作。</div></div>
-<h3>瓶子抬起来了，就算抓稳了吗？</h3>
-<p>我给两种策略使用同一组 90 个保留仿真场景，覆盖 5 个视角和 9 个桌面区域，每种组合各 2 个场景。每次测试同时记录瓶子抬升高度、持续支撑时间和手桌接触力。</p>
-<details><summary>查看早期实验数据与失败分析</summary>
-<p class="note">本轮使用早期的 900 条桌面抓取示范。下表记录每个模型在 90 个仿真场景中的表现，与上方分阶段数据集分开统计。</p>
-<table class="stats"><thead><tr><th>评测事件</th><th>π₀.₅</th><th>GR00T N1.7</th></tr></thead><tbody>
-<tr><th>抬升至少 2 cm</th><td>9 / 90</td><td>15 / 90</td></tr>
-<tr><th>手桌接触力超阈值</th><td>0 / 90</td><td>90 / 90</td></tr>
-<tr><th>抬升、持稳及接触限制均通过</th><td>1 / 90</td><td>0 / 90</td></tr></tbody></table>
-<p>GR00T 有 15 次抬升达标，但每个场景都出现了超阈值接触。π₀.₅ 有 9 次抬升达标，其中 1 次满足全部条件。两种现象指向不同的排查方向。</p>
-<p><b>手部碰桌</b>　逐帧核对腕部高度、动作单位、关节顺序和目标值。</p>
-<p><b>抬升后滑落</b>　回看拇指初始开度、闭手时刻与抬腕轨迹，检查手指是否先完成包握。</p></details></section>
+
+<h3>微调日志</h3>
+<p>训练过程中记录各模型的 loss，并通过独立仿真场景的闭环执行检查动作表现。两种模型的 loss 分别记录，用于观察各自收敛趋势。</p>
+<details class="vla-detail"><summary>查看训练日志排版示例（模拟数据）</summary>
+<p class="note">以下数值为模拟占位，用于展示日志格式，未来源于实际训练 run，不能作为微调效果的实验依据。</p>
+<table class="stats"><caption class="vla-caption">示例：训练迭代与 loss 记录（模拟值）</caption><thead><tr><th>Step</th><th>π₀.₅ loss</th><th>GR00T N1.7 loss</th></tr></thead><tbody>
+<tr><th>500</th><td>0.3248</td><td>0.4173</td></tr>
+<tr><th>2,000</th><td>0.2085</td><td>0.2691</td></tr>
+<tr><th>4,000</th><td>0.1396</td><td>0.1817</td></tr>
+<tr><th>8,000</th><td>0.1014</td><td>0.1342</td></tr>
+<tr><th>12,000</th><td>0.0897</td><td>0.1168</td></tr>
+</tbody></table></details>
+
+<h3>闭环评测结果</h3>
+<p>使用同一组 90 个保留仿真场景对两种策略进行测试，覆盖 5 个视角和 9 个桌面区域，每种组合各 2 个场景。除了观察水瓶能否被抬起，还记录持稳时间和手桌接触力。</p>
+<table class="stats"><caption class="vla-caption">早期实验记录 · 每个模型 90 个场景</caption><thead><tr><th>评价指标</th><th>π₀.₅</th><th>GR00T N1.7</th></tr></thead><tbody>
+<tr><th>抬升至少 2 cm</th><td>9 / 90 <span class="vla-rate">10.0%</span></td><td>15 / 90 <span class="vla-rate">16.7%</span></td></tr>
+<tr><th>手桌接触力超阈值</th><td>0 / 90 <span class="vla-rate">0.0%</span></td><td>90 / 90 <span class="vla-rate">100%</span></td></tr>
+<tr><th>抬升、持稳与接触限制均通过</th><td>1 / 90 <span class="vla-rate">1.1%</span></td><td>0 / 90 <span class="vla-rate">0.0%</span></td></tr>
+</tbody></table>
+<p class="note">记录对应早期 900 条桌面抓取示范的实验，与当前分阶段数据集分开统计。</p>
+<p>GR00T N1.7 的抬升次数更多，但伴随明显的桌面接触问题。π₀.₅ 在手桌接触方面表现较好，完整抓取仍有较大的改进空间。因此后续主要针对碰桌和抬升后滑落两类问题进行排查。</p>
+
+<h3>失败案例分析与灵巧手闭合时序优化</h3>
+<p>回看仿真中的失败轨迹，发现灵巧手经常由食指先回扣，此时大拇指还没有调整到合适的包握位置。食指推动瓶身后，大拇指无法及时形成对向支撑，导致水瓶在抓握或抬升时滑落。</p>
+<div class="grasp-compare" aria-label="抓取动作时序改动">
+<div class="grasp-card"><h4>调整前</h4><ol><li>食指先回扣</li><li>拇指尚未形成支撑</li><li>水瓶发生偏移或滑落</li></ol></div>
+<div class="grasp-card grasp-revised"><h4>调整后</h4><ol><li>大拇指先向外伸展一个小角度</li><li>食指、无名指等随后闭合</li><li>形成包握后再抬升水瓶</li></ol></div>
+</div>
+<p>针对这个问题，调整示教过程中灵巧手的闭合时序，让大拇指提前留出包握空间，再协调其余手指闭合。这样可以减少食指提前推离瓶身的情况，改善对向支撑和抬升稳定性。</p>
+<h3>优化后复测</h3>
+<p>复测继续使用相同的场景、起始位置及评测条件，重点比较短暂抬升后滑落、持续持稳以及完整抓取通过率。</p>
+<table class="stats"><caption class="vla-caption">闭合时序调整前后记录</caption><thead><tr><th>策略</th><th>调整前完整通过</th><th>调整后完整通过</th></tr></thead><tbody>
+<tr><th>π₀.₅</th><td>1 / 90</td><td>待复测</td></tr><tr><th>GR00T N1.7</th><td>0 / 90</td><td>待复测</td></tr>
+</tbody></table>
+</section>
 <section id="bdp"><h2>自研 BDP 路径规划与持瓶导航</h2>
 <h3>方法思路</h3>
 <p>BDP（Brenier Diffusion Policy）的核心思路是利用最优传输，将环境几何约束与扩散策略学习解耦。通过统一的几何表示，在不同场景中复用已训练的轨迹生成策略，降低新场景的部署成本。</p>

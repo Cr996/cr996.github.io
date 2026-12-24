@@ -3,6 +3,17 @@
 <title>SO-101 真机抓放与失败恢复 · 车佳萌</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;width:min(1100px,90%);background:#f8f8f4;color:#1c2224;font:16px/1.8 Arial,"Microsoft YaHei",sans-serif}a{color:inherit;text-decoration:none}a:hover{color:#b64016}header,footer,figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px}header,footer{padding:20px 0;border-bottom:1px solid #c9cec9}small,time,.num{font:600 13px/1.6 monospace;letter-spacing:.06em;color:#ae3913}h1,h2,h3{line-height:1.3;margin:0;text-wrap:balance}h1{font-size:clamp(30px,5vw,58px);letter-spacing:-.035em;margin:10px 0 16px}h2{font-size:clamp(22px,3vw,30px)}p{margin:10px 0 0;color:#445052}.intro{padding:44px 0 30px}.intro p{font-size:18px;max-width:820px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:24px}figure{margin:0;min-width:0}video{width:100%;aspect-ratio:16/9;display:block;background:#151919;border-radius:12px}figcaption{margin-top:12px;font-weight:bold}figure p{font-size:15px;margin:4px 0}.note{margin:22px 0 40px;border-left:3px solid #ed5527;padding:10px 18px;background:#efefea;font-size:15px}section{border-top:1px solid #c9cec9;padding:32px 0;display:grid;grid-template-columns:30% 1fr;gap:30px}h2{margin-top:8px}h3{font-size:19px}.count{font-size:36px;line-height:1.25;font-weight:bold;display:block;margin-bottom:8px}.flow{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:16px 0;font-weight:bold}.flow span{padding:6px 11px;border:1px solid #c9cec9;border-radius:6px}.flow span:nth-child(2){background:#ffe8da;color:#943410;border-color:#ebbeaa}footer{border-top:1px solid #c9cec9} @media(max-width:760px){.pair,section{grid-template-columns:1fr;gap:22px}.intro{padding:26px 0}.intro p{font-size:16px}.flow{font-size:14px;gap:5px}.flow span{padding:5px}section{padding:24px 0}header,footer{font-size:14px}}
+
+#ot-alignment>div{min-width:0}
+#ot-math{margin-top:22px;border:1px solid #ccd1cb;background:#fff;border-radius:12px;overflow:hidden}
+#ot-math summary{cursor:pointer;padding:15px 18px;font-weight:700;color:#963512;background:#fff6ee}
+#ot-math summary:focus-visible{outline:2px solid #963512;outline-offset:-4px}
+.derivation{padding:20px clamp(12px,3vw,24px);border-top:1px solid #e0e3dd}
+.derivation h3{font-size:17px}
+.derivation p{font-size:15px}
+.eq{background:#f5f6f3;padding:14px 6px;border-radius:6px;overflow-x:auto;margin:12px 0;font-size:clamp(16px,2vw,20px)}
+.eq math{width:max-content;margin:0 auto;display:block;font-family:"Cambria Math",math}
+.eq math+math{margin-top:12px}
 </style></head>
 <body><header><a href="index.html#projects">← 车佳萌 / 项目集</a><a href="#recovery">人工接管 ↓</a></header>
 <main><div class="intro"><small>SO-101 &nbsp; / &nbsp; SmolVLA · LeRobot · RTC</small>
@@ -16,7 +27,23 @@
 <div><p style="margin-top:0">用键盘做示教时，我每次操作的快慢都不一样。同样到了第 3 秒，有时夹爪还在靠近物块，有时已经夹住了。我想用最优传输（OT）找出不同示范里正在做同一个动作的片段。</p>
 <div class="flow"><span>靠近</span> → <span>抓取</span> → <span>搬运</span> → <span>放置</span> → <span>回撤</span></div>
 <p>我的思路是先选一条完整的示范，标出这五个阶段，再用 OT 把其他示范和它对齐。匹配时同时看腕部画面、关节运动方向和动作在整段示范中的先后位置。这样，即使两帧画面很像，伸手靠近物块的片段也更容易和另一段靠近动作配对，减少与回撤动作的混淆。</p>
-<p>有了这些对应关系，就可以把参考示范的阶段标签传给其他示范，用来训练策略识别当前阶段。真机运行时，我打算让策略结合最近几次关节位置的变化，判断手臂是在伸向物块，还是刚放下物块、正在收回。</p></div></section>
+<p>有了这些对应关系，就可以把参考示范的阶段标签传给其他示范，用来训练策略识别当前阶段。真机运行时，我打算让策略结合最近几次关节位置的变化，判断手臂是在伸向物块，还是刚放下物块、正在收回。</p>
+<details id="ot-math"><summary>查看 OT 对齐公式与示例</summary>
+<div class="derivation"><h3>01　两帧画面很像，动作也一样吗？</h3>
+<p>用 i 表示待对齐示范中的一帧，j 表示参考示范中的一帧。匹配代价越小，这两帧越可能对应同一个动作。</p>
+<div class="eq"><math display="block"><mrow><msub><mi>C</mi><mi>ij</mi></msub><mo>=</mo><msub><mi>λ</mi><mi>v</mi></msub><msub><mi>d</mi><mi>v</mi></msub><mo>+</mo><msub><mi>λ</mi><mi>a</mi></msub><msub><mi>d</mi><mi>a</mi></msub><mo>+</mo><msub><mi>λ</mi><mi>t</mi></msub><msub><mi>d</mi><mi>t</mi></msub></mrow></math><math display="block"><mrow><msub><mi>d</mi><mi>v</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><mi>cos</mi><mo stretchy="false">(</mo><msub><mi>z</mi><mi>i</mi></msub><mo>,</mo><msub><mi>z′</mi><mi>j</mi></msub><mo stretchy="false">)</mo></mrow></math><math display="block"><mrow><msub><mi>d</mi><mi>a</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><mi>cos</mi><mo stretchy="false">(</mo><msub><mi>Δq</mi><mi>i</mi></msub><mo>,</mo><msub><mi>Δq′</mi><mi>j</mi></msub><mo stretchy="false">)</mo></mrow></math><math display="block"><mrow><msub><mi>d</mi><mi>t</mi></msub><mo>=</mo><mo stretchy="false">(</mo><msub><mi>u</mi><mi>i</mi></msub><mo>−</mo><msub><mi>u′</mi><mi>j</mi></msub><mo stretchy="false">)</mo><mo>²</mo></mrow></math></div>
+<p>带 ′ 的量来自参考示范。z 是腕部图像特征，Δq 是最近一小段时间内的关节角变化，u 是从 0 到 1 的回合进度。三个 λ 分别控制画面、运动方向和进度的权重。</p>
+<p><strong>举个例子</strong>，同一个关节从 20° 转到 30°，或从 40° 转回 30°，终点相同，方向却相反。只看这个关节，方向代价就是 2，同向时为 0。手臂几乎静止时，可以跳过方向项。</p></div>
+<div class="derivation"><h3>02　把整段示范放在一起匹配</h3>
+<div class="eq"><math display="block"><mrow><msup><mi>P</mi><mo>∗</mo></msup><mo>=</mo><munder><mo>arg min</mo><mrow><mi>P</mi><mo>∈</mo><mi>U</mi><mo stretchy="false">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false">)</mo></mrow></munder><mo stretchy="false">(</mo><mo stretchy="false">⟨</mo><mi>P</mi><mo>,</mo><mi>C</mi><mo stretchy="false">⟩</mo><mo>−</mo><mi>ε</mi><mi>H</mi><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math></div>
+<p>我计划用 Sinkhorn 算法求出匹配矩阵 P<sup>∗</sup>。其中 a 和 b 分别给两段示范的各帧分配均匀权重，U(a, b) 表示行和、列和满足这两组权重的非负矩阵集合。第一项是总匹配代价，H 是熵，ε 控制匹配的分散程度。</p>
+<p>比如某次示教在闭爪前多停了一会儿，这几帧就可以共同对应参考示范里较短的一段。进度项会降低首尾误配的可能，但不保证严格按时间顺序匹配。</p></div>
+<div class="derivation"><h3>03　把阶段标签传给其他示范</h3>
+<div class="eq"><math display="block"><mrow><msub><mi>w</mi><mi>ij</mi></msub><mo>=</mo><msubsup><mi>P</mi><mi>ij</mi><mo>∗</mo></msubsup><mo>/</mo><mo stretchy="false">(</mo><munder><mo>∑</mo><mi>j</mi></munder><msubsup><mi>P</mi><mi>ij</mi><mo>∗</mo></msubsup><mo stretchy="false">)</mo></mrow></math><math display="block"><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>w</mi><mi>ij</mi></msub><msub><mi>y′</mi><mi>j</mi></msub></mrow></math></div>
+<p>把匹配矩阵的第 i 行归一化，得到权重 w。再对参考帧的五维阶段标签加权求和。举例来说，如果某帧有 80% 的权重落在靠近阶段、20% 落在抓取阶段，就保留这两个比例，作为训练用的软标签。</p></div>
+<div class="derivation"><h3>04　让策略学会识别当前阶段</h3>
+<div class="eq"><math display="block"><mrow><mi>ℒ</mi><mo>=</mo><msub><mi>ℒ</mi><mi>flow</mi></msub><mo>+</mo><mi>β</mi><msub><mi>ℒ</mi><mi>phase</mi></msub></mrow></math></div>
+<p>训练时保留 SmolVLA 的动作生成损失，增加阶段预测与软标签之间的交叉熵损失，β 控制这一项的权重。OT 在训练前处理完整示范。真机运行时，策略只能根据当下观测和过去的关节运动判断阶段。</p></div></details></div></section>
 <section><div><small>03 / 真机回放</small><h2>完整抓放过程</h2><p>可以对照开头的失败片段，看夹爪在抓取前怎么靠近物块，以及松开后怎么离开纸盒。</p></div><figure><video controls muted playsinline preload="metadata" aria-label="抓取并放入纸盒的成功实拍" src="so-success.mp4#t=0.1"></video><figcaption>成功回放 · 抓取入盒 <time>00:13</time></figcaption><p>夹爪对准白色物块，夹起后移到纸盒上方，松爪并撤回。</p></figure></section>
 <section><div><small>04 / 真机示教</small><h2>为什么又补了 25 条？</h2></div>
 <div class="pair"><div><h3><span class="count">50 条</span>键盘采集完整抓放</h3><p>没有主臂，我就把从臂运动和夹爪开合映射到键盘，用 LeRobot 记录真机示范。第一轮微调 SmolVLA 后，失败大多集中在夹爪快要闭合的时候，手已经伸到物块附近，却没对准。</p></div>

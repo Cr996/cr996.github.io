@@ -12,6 +12,16 @@
 #about time{display:block;font:14px/1.7 Consolas,monospace;color:#666}
 #about b{color:#1c2224}
 @media(max-width:760px){#about{grid-template-columns:1fr}nav a{margin-left:10px}}
+
+#science{scroll-margin-top:24px}
+#science p{max-width:78ch;line-height:1.8;margin:6px 0 16px}
+#science h3{font-size:19px;margin:24px 0 10px}
+#science .stations{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px;margin:12px 0}
+#science article{width:100%;padding:16px;border:1px solid #c9cec9;border-radius:10px;background:#fff}
+#science article b{display:block;font-size:17px;margin:5px 0}
+#science article p{margin:0;font-size:15px}
+#science small{color:#a63a13}
+#science .handoff{padding:12px 16px;border-left:3px solid #ed5527;background:#f2eee6;color:#303937}
 </style>
 <nav id="top"><b>JMC<i>.</i></b><div><a href="#about">个人信息</a><a href="#projects">项目</a><a href="#research">研究</a></div></nav>
 <header><article><small>求职方向 · VLA / 具身智能实习</small>
@@ -35,7 +45,23 @@
 <p>全国数学竞赛一等奖</p><p>蓝桥杯一等奖</p><p>全国计算机设计大赛二等奖</p><p>国家励志奖学金（两次）</p><p>大连理工大学一等奖学金</p></div>
 </section>
 <section id="projects"><h2>精选项目<span>Projects</span></h2>
-<a href="robot.html" class="row" style="border-top:1px solid #c9cec9;padding:24px 0;flex-wrap:wrap;gap:14px"><div><strong>轮式人形机器人的跨工位搬运</strong><br><span class="tag">ROS 2 · MuJoCo · π₀.₅ · GR00T N1.7</span></div><b style="color:#b64016">观看实拍 · 1:49 ↗</b></a><a href="so101.html" class="row" style="border-top:1px solid #c9cec9;padding:24px 0;flex-wrap:wrap;gap:14px"><div><strong>SO-101 真机抓放与失败恢复</strong><br><span class="tag">SmolVLA · LeRobot · 键盘示教 · 人工接管</span></div><b style="color:#b64016">成功与失败回放 ↗</b></a><details id="science"><summary><strong>高通量科学实验具身操作与自动化系统</strong><span class="tag">Franka · ROKAE · Piper · 任务规划 Agent</span></summary><p>在深圳河套学院 AI Lab 实习期间，我参与搭建了高通量科学实验自动化系统。多台机械臂与实验仪器协同完成培养箱操作、液体转移、光谱检测和显微观测。</p><p><strong>机械臂之间怎么交接烧杯？</strong> 我负责不同型号机械臂之间的实物交接。先标定双方的交接位姿，再用规则控制抓取和释放的顺序，通过同步两台机械臂的执行状态，让接收方抓稳后，递送方再松手。</p><p><strong>多台设备怎么配合完成实验？</strong> 我开发了多设备中控系统，统一封装机器人和仪器的控制接口。任务规划 Agent 将自然语言实验指令拆成多个步骤，生成表示先后依赖关系的有向无环图（DAG）。中控系统根据任务依赖和设备状态，判断哪些步骤可以开始执行。</p></details><details><summary><strong>Franka FR3 真机抓放</strong><span class="tag">GELLO · ACT</span></summary><p>在深圳河套学院 AI Lab 实习期间，我搭建遥操作采集系统，用双路 RGB 和关节状态训练 ACT。在随机起始位姿下测试抓放，使用跨动作块加权融合与独立夹爪控制改善动作衔接。</p></details></section><section id="research"><h2>科研工作<span>Research</span></h2><details><summary><strong>Brenier Diffusion Policy</strong><span class="tag">CVPR · 共同一作 · 在投</span></summary><p>当障碍物布局改变时，能否复用已有策略？我们利用最优传输将场景几何编码与扩散策略学习解耦，在新场景中替换几何编码，研究安全轨迹的零样本迁移。</p></details><details><summary><strong>Geometric Boundary-Preserving Embeddings</strong><span class="tag">IEEE TVCG · 二作 · 在审</span></summary><p>我参与设计 GBPM 指标，量化低维嵌入对几何边界的保留程度，并参与开发基于 Wasserstein 距离约束边界的自编码器 BPAE。</p></details>
+<a href="robot.html" class="row" style="border-top:1px solid #c9cec9;padding:24px 0;flex-wrap:wrap;gap:14px"><div><strong>轮式人形机器人的跨工位搬运</strong><br><span class="tag">ROS 2 · MuJoCo · π₀.₅ · GR00T N1.7</span></div><b style="color:#b64016">观看实拍 · 1:49 ↗</b></a><a href="so101.html" class="row" style="border-top:1px solid #c9cec9;padding:24px 0;flex-wrap:wrap;gap:14px"><div><strong>SO-101 真机抓放与失败恢复</strong><br><span class="tag">SmolVLA · LeRobot · 键盘示教 · 人工接管</span></div><b style="color:#b64016">成功与失败回放 ↗</b></a><details id="science"><summary><strong>高通量科学实验具身操作与自动化系统</strong><span class="tag">Franka · ROKAE · Piper · 任务规划 Agent</span></summary><p>在深圳河套学院 AI Lab 实习期间，我参与搭建了高通量科学实验自动化系统。我主要负责两件事，让不同型号的机械臂能把烧杯交到对方手里，以及让中控系统知道下一台设备什么时候可以开始工作。</p>
+<h3>团队演示 · 从取样到检测</h3>
+<div class="stations">
+<article><small>01 / Franka · 灵巧手</small><b>培养箱取放与移液</b><p>机械臂打开培养箱，取出烧杯并送到移液工位。另一台机械臂操作移液枪，将液体从烧杯转移到比色皿。</p></article>
+<article><small>02 / ROKAE · 光谱仪</small><b>吸收谱与发射谱</b><p>先测基线，再由机械臂开门、换样、关门。吸收谱测量结束后，机械臂将样品转移到另一台仪器，进行发射谱测量。</p></article>
+<article><small>另一条流程 / 96 孔板</small><b>移液箱与显微镜</b><p>这条流程用孔板承接样品。机械臂向移液箱倒入液体，待移液完成后取出 96 孔板，转入显微观测环节。</p></article></div>
+<p>光谱仪的开门动作需要反复对准。团队在联调中尝试用 3D 打印件辅助定位，也单独采集了开门示范，训练 ACT 策略。</p>
+<h3>我的工作 · 两台机械臂如何交接烧杯</h3>
+<p class="handoff">递送臂到位 → 接收臂抓稳并反馈 → 递送臂松手 → 两臂撤离</p>
+<p>我先标定两台机械臂在交接位置的姿态，再用规则控制抓取和释放的先后顺序。这里最关键的是区分“接收臂已到位”和“接收臂已抓稳”。只有收到抓稳反馈，递送臂才松手。</p>
+<h3>我的工作 · 多设备中控与任务编排</h3>
+<p>我用 Python 和 FastAPI 封装机器人与仪器接口，接入任务规划 Agent。Agent 把自然语言指令拆成有先后依赖的任务图（DAG），中控根据设备反馈决定何时下发下一条指令。</p>
+<p>以光谱检测为例，机械臂完成换样、仪器舱门关闭后，中控才能发起测量。等仪器返回测量完成的状态，机械臂再开门取样，送往下一工位。</p></details><script>
+function showScienceProject(){if(location.hash==='#science')document.getElementById('science').open=true}
+showScienceProject()
+window.addEventListener('hashchange',showScienceProject)
+</script><details><summary><strong>Franka FR3 真机抓放</strong><span class="tag">GELLO · ACT</span></summary><p>在深圳河套学院 AI Lab 实习期间，我搭建遥操作采集系统，用双路 RGB 和关节状态训练 ACT。在随机起始位姿下测试抓放，使用跨动作块加权融合与独立夹爪控制改善动作衔接。</p></details></section><section id="research"><h2>科研工作<span>Research</span></h2><details><summary><strong>Brenier Diffusion Policy</strong><span class="tag">CVPR · 共同一作 · 在投</span></summary><p>当障碍物布局改变时，能否复用已有策略？我们利用最优传输将场景几何编码与扩散策略学习解耦，在新场景中替换几何编码，研究安全轨迹的零样本迁移。</p></details><details><summary><strong>Geometric Boundary-Preserving Embeddings</strong><span class="tag">IEEE TVCG · 二作 · 在审</span></summary><p>我参与设计 GBPM 指标，量化低维嵌入对几何边界的保留程度，并参与开发基于 Wasserstein 距离约束边界的自编码器 BPAE。</p></details>
 </section>
 <footer id="contact"><a href="mailto:13137331680@163.com">13137331680@163.com ↗</a><a href="#top">回到顶部 ↑</a></footer>
 <script>

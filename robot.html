@@ -44,6 +44,11 @@ dialog button{display:block;margin:6px 8px 6px auto;padding:5px 16px}
 #vla .grasp-card ol{padding-left:20px;margin:0;color:#465971}
 #vla .grasp-card li+li{margin-top:4px}
 @media(max-width:580px){#vla .grasp-compare{grid-template-columns:1fr}#vla .stats th,#vla .stats td{font-size:13px}}
+.bdp-demo{display:grid;grid-template-columns:minmax(0,1fr) min(38%,36vh);gap:clamp(16px,4vw,48px);align-items:center;padding:clamp(14px,3vw,30px);background:#edf3f5;border-radius:10px;margin:26px 0}
+.bdp-demo h3{font-size:21px;margin:5px 0}
+.bdp-demo b{color:#23687a;font-size:14px}
+.bdp-demo video{max-height:none;aspect-ratio:9/16;height:auto}
+@media(max-width:650px){.bdp-demo{grid-template-columns:1fr;gap:4px}.bdp-demo video{width:min(100%,41vh);margin:auto}}
 </style>
 <header><a href="./#projects">← 车佳萌的项目</a>　/　移动操作　·　真机分段实拍</header>
 <h1>轮式人形机器人自研路径规划跨工位搬运</h1>
@@ -114,6 +119,14 @@ dialog button{display:block;margin:6px 8px 6px auto;padding:5px 16px}
 <h3>方法思路</h3>
 <p>BDP（Brenier Diffusion Policy）的核心思路是利用最优传输，将环境几何约束与扩散策略学习解耦。通过统一的几何表示，在不同场景中复用已训练的轨迹生成策略，降低新场景的部署成本。</p>
 <figure><a href="bdp-policy-comparison.webp" aria-label="放大 BDP 共享策略训练示意图"><img src="bdp-policy-comparison.webp" alt="多场景物理轨迹分别进行场景独立训练或映射至统一对偶表示空间后训练共享扩散策略" loading="lazy" width="1178" height="764" style="height:auto"></a><figcaption><span>放大 ↗</span>单场景独立训练与多场景共享扩散策略的对比示意</figcaption></figure>
+<div class="bdp-demo">
+<div><b>Isaac Sim · 轨迹回放</b>
+<h3>穿过有 21 个移动障碍物的仓库</h3>
+<p>上半屏看全局路线。蓝点代表机器人，红色方块是移动障碍物，青色实线记录已经走过的路径。</p>
+<p>下半屏放大了机器人附近的路况。注意看障碍物接近时，代表未来 2.4 秒预测轨迹的黄色虚线如何变化。</p>
+<p class="note">仿真回放 · 3 倍速 · 28 秒</p></div>
+<video controls muted playsinline preload="none" poster="bdp-warehouse.jpg" src="bdp-warehouse.mp4" aria-label="BDP 仓库动态避障仿真回放"><a href="bdp-warehouse.mp4">打开仿真视频</a></video>
+</div>
 <h3>轮式人形机器人部署</h3>
 <figure><a href="bdp-overview.png" aria-label="放大 BDP 系统流程示意图"><img src="bdp-overview.png" alt="BDP 路径规划流程：SLAM 地图转换为场景几何输入，与可复用的预训练策略共同生成从 A 到 B 的导航轨迹，再由底盘 SDK 路径跟踪，到位停稳后触发放置。" loading="lazy" width="3600" height="1580" style="height:auto"></a><figcaption><span>放大 ↗</span>BDP 在移动操作系统中的应用流程示意。图中地图和路径为示意绘制。</figcaption></figure>
 <p>将 SLAMTEC RoboStudio 建图结果转换为 BDP 可用的地图格式，根据机器人实时位置与目标工位生成导航路径，再由底盘 SDK 完成路径跟踪。机器人到达目标工位并停稳后，切换至放置任务。</p></section>
